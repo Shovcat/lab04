@@ -1,0 +1,17 @@
+config:
+  data:
+    name: adult
+    version: 2
+    test_size: 0.3
+    random_state: 42
+  paths:
+    raw_data: data/raw_adult.csv
+    processed_train: data/processed_train.csv
+    processed_test: data/processed_test.csv
+    preprocessor: results/preprocessor.joblib
+    validation_report: results/validation_report.md
+    metrics_report: results/metrics_report.md
+    hash_file: results/dataset_hash.yaml
+sha256_hashes:
+  processed_train: 0ae43067f66578b2944c74ff2e028f909e92315b840c0aabad6099f110624e21
+  processed_test: f768d85224b9aeaf40b54559775f2c65204d62de6c4e55d734b60167ef90f54d

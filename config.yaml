@@ -1,0 +1,14 @@
+data:
+  name: "adult"
+  version: 2
+  test_size: 0.3
+  random_state: 42
+
+paths:
+  raw_data: "data/raw_adult.csv"
+  processed_train: "data/processed_train.csv"
+  processed_test: "data/processed_test.csv"
+  preprocessor: "results/preprocessor.joblib"
+  validation_report: "results/validation_report.md"
+  metrics_report: "results/metrics_report.md"
+  hash_file: "results/dataset_hash.yaml"
