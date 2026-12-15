@@ -1,0 +1,6 @@
+{
+    "model": "Logistic Regression",
+    "feature_set": "With Derived Features",
+    "accuracy": 0.8588684910939739,
+    "f1_score": 0.6721623335447051
+}

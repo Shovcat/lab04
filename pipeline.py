@@ -161,7 +161,7 @@ def evaluate_baseline(X_tr, y_tr, X_te, y_te):
     preds = clf.predict(X_te)
     acc = accuracy_score(y_te, preds)
     f1 = f1_score(y_te, preds, pos_label=">50K")
-    return acc, f1
+    return acc, f1, clf
 
 
 def compute_sha256(filepath):
@@ -210,7 +210,9 @@ def main():
     prep_base = build_preprocessor(num_cols_base, cat_cols)
     X_tr_base = prep_base.fit_transform(X_train)
     X_te_base = prep_base.transform(X_test)
-    acc_base, f1_base = evaluate_baseline(X_tr_base, y_train, X_te_base, y_test)
+    acc_base, f1_base, model_base = evaluate_baseline(
+        X_tr_base, y_train, X_te_base, y_test
+    )
 
     # Step 4: Feature Engineering
     for split_df in [X_train, X_test]:
@@ -221,7 +223,28 @@ def main():
     prep_eng = build_preprocessor(num_cols_eng, cat_cols)
     X_tr_eng = prep_eng.fit_transform(X_train)
     X_te_eng = prep_eng.transform(X_test)
-    acc_eng, f1_eng = evaluate_baseline(X_tr_eng, y_train, X_te_eng, y_test)
+
+    acc_eng, f1_eng, model_eng = evaluate_baseline(
+        X_tr_eng, y_train, X_te_eng, y_test
+    )
+
+    # Save trained baseline model
+    joblib.dump(model_eng, "results/baseline_model.joblib")
+
+    # Save metrics as JSON
+    import json
+
+    metrics = {
+        "model": "Logistic Regression",
+        "feature_set": "With Derived Features",
+        "accuracy": float(acc_eng),
+        "f1_score": float(f1_eng)
+    }
+
+    with open("results/metrics.json", "w") as f:
+        json.dump(metrics, f, indent=4)
+
+    print("[Pipeline] Baseline model and metrics.json saved successfully.")
 
     # Save fitted preprocessor
     joblib.dump(prep_eng, config["paths"]["preprocessor"])
@@ -241,6 +264,7 @@ def main():
             "processed_test": test_hash
         }
     }
+
     with open(config["paths"]["hash_file"], "w") as f:
         yaml.dump(hash_record, f, sort_keys=False)
 
@@ -252,11 +276,12 @@ def main():
         f"| Without Derived Features | {acc_base:.4f} | {f1_base:.4f} |\n"
         f"| With Derived Features (`capital_net`, `hours_per_age`) | {acc_eng:.4f} | {f1_eng:.4f} |\n"
     )
+
     with open(config["paths"]["metrics_report"], "w") as f:
         f.write(metrics_md)
 
     print(f"[Evaluation] Without FE -> Acc: {acc_base:.4f}, F1: {f1_base:.4f}")
-    print(f"[Evaluation] With FE    -> Acc: {acc_eng:.4f}, F1: {f1_eng:.4f}")
+    print(f"[Evaluation] With FE -> Acc: {acc_eng:.4f}, F1: {f1_eng:.4f}")
     print(f"[Reproducibility] SHA256 hashes stored in {config['paths']['hash_file']}")
 
 
